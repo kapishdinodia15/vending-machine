@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: 'Courier New', Courier, monospace; background-color: #f0f0f0; text-align: center; padding-top: 50px; }
+        .machine-panel { background: #333; color: #0f0; padding: 20px; border-radius: 15px; display: inline-block; border: 5px solid #555; box-shadow: 0 10px 20px rgba(0,0,0,0.3); }
+        input { background: #000; color: #0f0; border: 1px solid #0f0; padding: 10px; font-size: 20px; text-align: center; width: 150px; }
+        .status { margin-top: 15px; font-weight: bold; height: 20px; }
+    </style>
+</head>
+<body>
+
+    <div class="machine-panel">
+        <h2>TOY VENDING BANK</h2>
+        <p>INSERT AMOUNT & PRESS ENTER</p>
+        <input type="number" id="coinInput" placeholder="0" autofocus>
+        <div id="statusUpdate" class="status"></div>
+    </div>
+
+    <script>
+        const inputField = document.getElementById('coinInput');
+        const statusText = document.getElementById('statusUpdate');
+
+        // Listen for the "Enter" key
+        inputField.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                processPayment();
+            }
+        });
+
+        function processPayment() {
+            const amount = inputField.value;
+
+            if (amount > 0) {
+                // 1. Visual feedback on screen
+                statusText.innerText = "PROCESSING...";
+                
+                // 2. Prepare the voice
+                const speech = new SpeechSynthesisUtterance();
+                speech.text = `Received ${amount} rupees in your account. Thank you!`;
+                speech.lang = 'en-IN'; // Indian English accent
+                speech.rate = 0.9;      // Slightly slower for clarity
+                speech.pitch = 1.2;     // Slightly higher pitch for a "toy" feel
+
+                // 3. Speak
+                window.speechSynthesis.speak(speech);
+
+                // 4. Reset after speaking
+                speech.onend = () => {
+                    statusText.innerText = "TRANSACTION COMPLETE";
+                    inputField.value = ""; // Clear for next "customer"
+                    setTimeout(() => { statusText.innerText = ""; }, 2000);
+                };
+            }
+        }
+    </script>
+</body>
+</html>
